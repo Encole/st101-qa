@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Корзина автотоваров</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#122d45;font:16px/1.4 system-ui,sans-serif}
+main{width:min(540px,94%);margin:5vh auto;padding:clamp(20px,4vw,36px);background:white;border-top:5px solid #bc2446;box-shadow:0 10px 24px #172e4a0d}
+header,dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-size:clamp(23px,5vw,31px);margin:6px 0 0;line-height:1.1}p{margin:6px 0 19px}small,p{color:#516679}
+strong{white-space:nowrap}header,dl{border-bottom:1px solid #d5dfe6;margin-bottom:16px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-weight:600;font-size:15px}
+input[type=number]{display:block;background:#f8fafc;color:#122d45;border:1px solid #b7c8d3;width:100%;margin:7px 0 16px;padding:10px;font-size:18px}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#175780;margin:0 6px 0 0}
+dl div{margin:10px 0}dd{margin:0;font-variant-numeric:tabular-nums}dl{padding-bottom:6px}
+footer{display:flex;justify-content:space-between;font-size:22px;font-weight:bold}#warn{color:#9e1735;font-weight:bold;margin:20px 0 0}
+small{display:block;margin-top:20px}button{border:none;font:inherit;color:#145581;background:#eef4f9;padding:7px 13px;cursor:pointer;margin-top:16px}
+</style>
+<main>
+<header><div><h1>Комплект щёток</h1><p>Автотовары · позиция W01</p></div><strong>1 000 ₽ / шт.</strong></header>
+<form id="cart">
+<section>
+<label>Количество<input id="count" type="number" step="1" min="1" max="10" value="3" required></label>
+<label>Остаток<input id="left" type="number" step="1" min="0" value="8" required></label>
+</section>
+<label><input id="member" type="checkbox" checked>Участник программы скидок</label>
+<p>Скидка 10% при сумме от 3 000 ₽. До 10 комплектов за один заказ.</p>
+<div aria-live="polite">
+<div id="warn" hidden></div>
+<div id="ok">
+<dl><div><dt>Стоимость</dt><dd id="sum"></dd></div><div><dt>Скидка</dt><dd id="discount"></dd></div></dl>
+<footer>К оплате <span id="total"></span></footer>
+</div></div>
+<button id="restore" type="button">Вернуть исходные данные</button>
+</form>
+<small>Учебная форма. Заказ не оформляется.</small>
+</main>
+<script src="pricing.js"></script>
+<script>
+const byId=id=>document.getElementById(id);
+const money=new Intl.NumberFormat("ru-RU",{style:"currency",currency:"RUB"});
+const alerts={DATA:"Укажите целый остаток от нуля.",QTY:"Укажите целое количество от 1 до 10.",STOCK:"Недостаточно товара на складе."};
+function render(){
+  const quote=calculateCart({unit:100000,quantity:byId("count").valueAsNumber,stock:byId("left").valueAsNumber,member:byId("member").checked});
+  byId("ok").hidden=quote.status!=="OK";
+  byId("warn").hidden=quote.status==="OK";
+  byId("warn").textContent=alerts[quote.status]||"";
+  for(const [id,key] of [["sum","subtotal"],["discount","discount"],["total","total"]]){
+    byId(id).textContent=quote.status==="OK"?money.format(quote[key]/100):"";
+  }
+}
+byId("cart").addEventListener("input",render);
+byId("restore").addEventListener("click",()=>{
+  byId("cart").reset();
+  render();
+});
+byId("cart").addEventListener("submit",e=>e.preventDefault());
+render();
+</script>
+</html>
