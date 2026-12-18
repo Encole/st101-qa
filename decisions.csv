@@ -1,0 +1,9 @@
+rule,in_stock,member,threshold,action
+R1,yes,yes,yes,discount
+R2,yes,yes,no,full
+R3,yes,no,yes,full
+R4,yes,no,no,full
+R5,no,yes,yes,reject
+R6,no,yes,no,reject
+R7,no,no,yes,reject
+R8,no,no,no,reject
